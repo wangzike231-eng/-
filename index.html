@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>车险理赔咨询助手</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Inter', sans-serif; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.14); }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.04); }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .animate-fade-in { animation: fadeInUp 0.5s ease forwards; }
+    .animate-breathe { animation: breathe 3s ease-in-out infinite; }
+    .animate-slide-in { animation: slideIn 0.3s ease forwards; }
+    .loading-pulse { animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .animate-spin { animation: spin 1s linear infinite; }
+
+    /* ==========================================================================
+       👑 智感专业版：工业级无漏洞 Markdown 样式复写（绝不断层）
+       ========================================================================== */
+    .markdown-body {
+      line-height: 1.8 !important;
+      font-size: 13.5px !important;
+      color: #27272a !important;
+    }
+
+    /* 彻底纠正列表断层：让列表项内部所有内容必须在同行内流 */
+    .markdown-body li {
+      margin-bottom: 0.6rem !important;
+      line-height: 1.7 !important;
+      display: list-item !important;
+      color: #3f3f46 !important;
+    }
+
+    .markdown-body li > p {
+      display: inline !important;
+      margin: 0 !important;
+    }
+
+    /* 强制段落间距与呼吸感 */
+    .markdown-body p {
+      margin-top: 0 !important;
+      margin-bottom: 1rem !important;
+      line-height: 1.8 !important;
+      display: block !important;
+    }
+    .markdown-body p:last-child { margin-bottom: 0 !important; }
+
+    /* 标题规范：优雅换行，拉开上下呼吸距离 */
+    .markdown-body h1,
+    .markdown-body h2,
+    .markdown-body h3 {
+      font-weight: 600 !important;
+      color: #18181b !important;
+      margin-top: 1.75rem !important;
+      margin-bottom: 0.85rem !important;
+      display: block !important;
+      clear: both !important;
+      line-height: 1.4 !important;
+    }
+    .markdown-body h1 {
+      font-size: 1.3rem !important;
+      border-bottom: 1px solid #e4e4e7 !important;
+      padding-bottom: 0.5rem !important;
+    }
+    .markdown-body h2 { font-size: 1.15rem !important; }
+    .markdown-body h3 { font-size: 1.05rem !important; }
+    .markdown-body h1:first-child,
+    .markdown-body h2:first-child,
+    .markdown-body h3:first-child { margin-top: 0 !important; }
+
+    /* 强制列表整体缩进对齐 */
+    .markdown-body ul,
+    .markdown-body ol {
+      padding-left: 1.5rem !important;
+      margin-top: 0.5rem !important;
+      margin-bottom: 1rem !important;
+      display: block !important;
+    }
+    .markdown-body ul { list-style-type: disc !important; }
+    .markdown-body ol { list-style-type: decimal !important; }
+
+    /* 嵌套子列表深度对齐 */
+    .markdown-body li ul {
+      list-style-type: circle !important;
+      padding-left: 1.25rem !important;
+      margin-top: 0.4rem !important;
+      display: block !important;
+    }
+    .markdown-body li ul > p { display: inline !important; }
+
+    /* 加粗词块：极淡雅徽章块底色，严禁破坏行内布局 */
+    .markdown-body strong {
+      font-weight: 600 !important;
+      color: #09090b !important;
+      background-color: #f4f4f5 !important;
+      padding: 2px 6px !important;
+      border-radius: 6px !important;
+      margin-right: 4px !important;
+      display: inline-block !important;
+    }
+
+    /* 虚线极淡分割线 */
+    .markdown-body hr {
+      border: 0 !important;
+      border-top: 1px dashed #e4e4e7 !important;
+      margin: 2rem 0 !important;
+      display: block !important;
+    }
+
+    .markdown-body blockquote {
+      border-left: 3px solid #71717a !important;
+      padding: 6px 14px !important;
+      margin: 12px 0 !important;
+      background: rgba(0,0,0,0.03) !important;
+      border-radius: 0 6px 6px 0 !important;
+      color: #52525b !important;
+      font-style: italic !important;
+    }
+
+    .markdown-body code {
+      background: rgba(0,0,0,0.06) !important;
+      padding: 1px 5px !important;
+      border-radius: 4px !important;
+      font-size: 0.88em !important;
+      color: #3f3f46 !important;
+      font-family: 'Courier New', monospace !important;
+    }
+    .markdown-body pre {
+      background: #f4f4f3 !important;
+      border: 1px solid rgba(0,0,0,0.07) !important;
+      border-radius: 8px !important;
+      padding: 12px 14px !important;
+      overflow-x: auto !important;
+      margin: 12px 0 !important;
+    }
+    .markdown-body pre code { background: none !important; padding: 0 !important; font-size: 0.88em !important; color: #3f3f46 !important; }
+
+    .markdown-body table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      margin: 12px 0 !important;
+      font-size: 0.88em !important;
+    }
+    .markdown-body th,
+    .markdown-body td {
+      border: 1px solid rgba(0,0,0,0.08) !important;
+      padding: 8px 12px !important;
+      text-align: left !important;
+    }
+    .markdown-body th { background: rgba(0,0,0,0.03) !important; font-weight: 600 !important; color: #27272a !important; }
+    .markdown-body tr:nth-child(even) td { background: rgba(0,0,0,0.01) !important; }
+
+    .card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+    .card-hover:hover .card-icon-wrap { background: #18181b; color: #fff; }
+    .card-hover:hover .card-label { color: #18181b; }
+    .card-hover:hover .card-icon { color: #fff; }
+  </style>
+</head>
+<body class="bg-[#F4F4F3] min-h-screen flex items-center justify-center p-4">
+
+  <!-- 主画框容器 -->
+  <div class="w-full max-w-5xl bg-white rounded-[28px] shadow-[0_30px_60px_-15px_rgba(24,24,27,0.06)] border border-zinc-200/60 flex flex-col overflow-hidden"
+       style="height: calc(100vh - 48px); max-height: 900px;">
+
+    <!-- ========== 顶部导航栏 ========== -->
+    <header class="flex items-center justify-between px-7 py-5 border-b border-zinc-200/70 flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-zinc-900 rounded-xl flex items-center justify-center shadow-sm">
+          <i data-lucide="shield-check" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold text-zinc-900 tracking-tight">车险理赔咨询助手</h1>
+          <p class="text-xs text-zinc-500 mt-0.5">Dify AI 知识库</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="newChat()" class="flex items-center gap-1.5 px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 text-xs font-medium rounded-xl transition-all duration-200 cursor-pointer">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          新建会话
+        </button>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200/60 rounded-full">
+          <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+          <span class="text-xs text-emerald-700 font-medium">在线服务</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== 聊天内容区 ========== -->
+    <div id="chatArea" class="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-5">
+
+      <!-- ========== 欢迎面板 ========== -->
+      <div id="welcomePanel" class="flex-1 flex flex-col items-center justify-center animate-fade-in py-8">
+        <div class="w-14 h-14 bg-zinc-100 rounded-2xl flex items-center justify-center mb-6 animate-breathe shadow-sm border border-zinc-200/80">
+          <i data-lucide="sparkles" class="w-6 h-6 text-zinc-500"></i>
+        </div>
+        <h2 class="text-xl font-semibold text-zinc-900 tracking-tight mb-2">欢迎使用车险理赔咨询助手</h2>
+        <p class="text-sm text-zinc-500 mb-9 max-w-sm text-center leading-relaxed">基于 Dify AI 知识库构建，为您提供专业的车险理赔咨询解答</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">
+          <div class="card-hover bg-white border border-zinc-200/80 rounded-xl px-5 py-4 cursor-pointer" onclick="quickSend('我想了解车险理赔的整体流程是什么')">
+            <div class="flex items-start gap-3">
+              <div class="card-icon-wrap w-9 h-9 bg-zinc-100 rounded-lg flex items-center justify-center flex-shrink-0 border border-zinc-200/60 transition-all duration-200">
+                <i data-lucide="git-commit" class="card-icon w-4 h-4 text-zinc-500 transition-colors duration-200"></i>
+              </div>
+              <div>
+                <p class="text-xs text-zinc-400 font-medium mb-0.5">01</p>
+                <p class="card-label text-sm font-medium text-zinc-700 transition-colors duration-200">流程标准</p>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">理赔步骤与标准</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-hover bg-white border border-zinc-200/80 rounded-xl px-5 py-4 cursor-pointer" onclick="quickSend('理赔申请需要准备哪些材料清单')">
+            <div class="flex items-start gap-3">
+              <div class="card-icon-wrap w-9 h-9 bg-zinc-100 rounded-lg flex items-center justify-center flex-shrink-0 border border-zinc-200/60 transition-all duration-200">
+                <i data-lucide="clipboard-list" class="card-icon w-4 h-4 text-zinc-500 transition-colors duration-200"></i>
+              </div>
+              <div>
+                <p class="text-xs text-zinc-400 font-medium mb-0.5">02</p>
+                <p class="card-label text-sm font-medium text-zinc-700 transition-colors duration-200">材料清单</p>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">材料准备与指引</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-hover bg-white border border-zinc-200/80 rounded-xl px-5 py-4 cursor-pointer" onclick="quickSend('车险赔付的标准与条款是如何计算的')">
+            <div class="flex items-start gap-3">
+              <div class="card-icon-wrap w-9 h-9 bg-zinc-100 rounded-lg flex items-center justify-center flex-shrink-0 border border-zinc-200/60 transition-all duration-200">
+                <i data-lucide="scale" class="card-icon w-4 h-4 text-zinc-500 transition-colors duration-200"></i>
+              </div>
+              <div>
+                <p class="text-xs text-zinc-400 font-medium mb-0.5">03</p>
+                <p class="card-label text-sm font-medium text-zinc-700 transition-colors duration-200">条款核算</p>
+                <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">赔付标准计算</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- ========== /聊天内容区 ========== -->
+
+    <!-- ========== 输入区域 ========== -->
+    <div class="px-6 pb-6 flex-shrink-0">
+      <div class="flex gap-3 items-end">
+        <div class="flex-1 relative">
+          <textarea
+            id="messageInput"
+            class="w-full px-4 py-3.5 pr-14 bg-zinc-50 border border-zinc-200/80 rounded-2xl text-sm text-zinc-900 placeholder-zinc-400 resize-none outline-none leading-relaxed transition-all duration-200 min-h-[52px] max-h-36"
+            placeholder="输入您的问题，按 Enter 发送，Shift+Enter 换行..."
+            rows="1"
+            maxlength="500"
+            oninput="handleInput(this)"
+            onkeydown="handleKeyDown(event)"
+          ></textarea>
+          <span id="charCount" class="absolute bottom-3 right-4 text-xs text-zinc-400 pointer-events-none">0/500</span>
+        </div>
+        <button
+          id="sendBtn"
+          onclick="sendMessage()"
+          class="w-12 h-12 bg-zinc-900 hover:bg-zinc-800 text-white rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-200 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shadow-sm"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 px-5 py-3 bg-zinc-900 text-white text-xs font-medium rounded-xl shadow-lg opacity-0 transition-all duration-300 pointer-events-none -translate-y-2"></div>
+
+  <script>
+    lucide.createIcons();
+    marked.setOptions({ breaks: true });
+
+    const API_URL = 'https://ai.cxlpxzs.xyz/v1/chat-messages';
+    const API_KEY = 'app-GWgjJB0v9IjYvXKDn2tDZWXb';
+
+    let conversationId = localStorage.getItem('dify_conversation_id') || '';
+    let isLoading = false;
+
+    const chatArea = document.getElementById('chatArea');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const charCount = document.getElementById('charCount');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function handleInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+      const len = el.value.length;
+      charCount.textContent = len + '/500';
+      charCount.className = 'absolute bottom-3 right-4 text-xs ' + (len >= 500 ? 'text-red-500' : 'text-zinc-400') + ' pointer-events-none';
+      sendBtn.disabled = len === 0 || len > 500 || isLoading;
+      sendBtn.className = 'w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-200 shadow-sm ' +
+        (sendBtn.disabled ? 'bg-zinc-300 text-zinc-500 cursor-not-allowed' : 'bg-zinc-900 hover:bg-zinc-800 text-white cursor-pointer');
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function newChat() {
+      chatArea.innerHTML = `
+        <div id="welcomePanel" class="flex-1 flex flex-col items-center justify-center animate-fade-in py-8">
+          <div class="w-14 h-14 bg-zinc-100 rounded-2xl flex items-center justify-center mb-6 animate-breathe shadow-sm border border-zinc-200/80">
+            <i data-lucide="sparkles" class="w-6 h-6 text-zinc-500"></i>
+          </div>
+          <h2 class="text-xl font-semibold text-zinc-900 tracking-tight mb-2">欢迎使用车险理赔咨询助手</h2>
+          <p class="text-sm text-zinc-500 mb-9 max-w-sm text-center leading-relaxed">基于 Dify AI 知识库构建，为您提供专业的车险理赔咨询解答</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-2xl">
+            <div class="card-hover bg-white border border-zinc-200/80 rounded-xl px-5 py-4 cursor-pointer" onclick="quickSend('我想了解车险理赔的整体流程是什么')">
+              <div class="flex items-start gap-3">
+                <div class="card-icon-wrap w-9 h-9 bg-zinc-100 rounded-lg flex items-center justify-center flex-shrink-0 border border-zinc-200/60 transition-all duration-200">
+                  <i data-lucide="git-commit" class="card-icon w-4 h-4 text-zinc-500 transition-colors duration-200"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-zinc-400 font-medium mb-0.5">01</p>
+                  <p class="card-label text-sm font-medium text-zinc-700 transition-colors duration-200">流程标准</p>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">理赔步骤与标准</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-hover bg-white border border-zinc-200/80 rounded-xl px-5 py-4 cursor-pointer" onclick="quickSend('理赔申请需要准备哪些材料清单')">
+              <div class="flex items-start gap-3">
+                <div class="card-icon-wrap w-9 h-9 bg-zinc-100 rounded-lg flex items-center justify-center flex-shrink-0 border border-zinc-200/60 transition-all duration-200">
+                  <i data-lucide="clipboard-list" class="card-icon w-4 h-4 text-zinc-500 transition-colors duration-200"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-zinc-400 font-medium mb-0.5">02</p>
+                  <p class="card-label text-sm font-medium text-zinc-700 transition-colors duration-200">材料清单</p>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">材料准备与指引</p>
+                </div>
+              </div>
+            </div>
+            <div class="card-hover bg-white border border-zinc-200/80 rounded-xl px-5 py-4 cursor-pointer" onclick="quickSend('车险赔付的标准与条款是如何计算的')">
+              <div class="flex items-start gap-3">
+                <div class="card-icon-wrap w-9 h-9 bg-zinc-100 rounded-lg flex items-center justify-center flex-shrink-0 border border-zinc-200/60 transition-all duration-200">
+                  <i data-lucide="scale" class="card-icon w-4 h-4 text-zinc-500 transition-colors duration-200"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-zinc-400 font-medium mb-0.5">03</p>
+                  <p class="card-label text-sm font-medium text-zinc-700 transition-colors duration-200">条款核算</p>
+                  <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">赔付标准计算</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      localStorage.removeItem('dify_conversation_id');
+      conversationId = '';
+      lucide.createIcons();
+      showToast('新会话已开启');
+    }
+
+    function quickSend(query) {
+      messageInput.value = query;
+      handleInput(messageInput);
+      sendMessage();
+    }
+
+    function copyMessage(btn) {
+      const bubble = btn.closest('.relative').querySelector('.markdown-body');
+      if (bubble && bubble.textContent) {
+        navigator.clipboard.writeText(bubble.textContent.trim()).then(() => showToast('已复制到剪贴板')).catch(() => showToast('复制失败'));
+      }
+    }
+
+    // ========== 温和文本清洗（严禁暴力 \n 插入）============
+    function sanitizeChunk(raw) {
+      let text = raw;
+
+      // 【温和修复 1】仅在数字+点+加粗粘连时轻轻补空格，绝不强行加 \n
+      text = text.replace(/(\d+\.\s*\*\*)/g, ' $1');
+
+      // 【温和修复 2】强效捕获任何可能没有换行的分割线与标题组合
+      text = text.replace(/---+#+/g, '\n---\n### ');
+      text = text.replace(/---+\s*#+/g, '\n---\n### ');
+
+      return text;
+    }
+
+    // ========== 发送消息 ==========
+    async function sendMessage() {
+      const query = messageInput.value.trim();
+      if (!query || isLoading || query.length > 500) return;
+
+      isLoading = true;
+      sendBtn.disabled = true;
+      sendBtn.className = 'w-12 h-12 bg-zinc-300 text-zinc-500 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-200 cursor-not-allowed shadow-sm';
+      messageInput.value = '';
+      handleInput(messageInput);
+
+      const wp = document.getElementById('welcomePanel');
+      if (wp) wp.remove();
+
+      // 用户消息
+      const userRow = document.createElement('div');
+      userRow.className = 'flex gap-3 items-end justify-end animate-slide-in';
+      userRow.innerHTML = `
+        <div class="max-w-md bg-zinc-900 text-white rounded-2xl px-5 py-3.5 shadow-sm">
+          <p class="text-sm leading-relaxed">${escHtml(query)}</p>
+        </div>
+        <div class="w-8 h-8 bg-zinc-800 rounded-full flex items-center justify-center flex-shrink-0">
+          <i data-lucide="user" class="w-3.5 h-3.5 text-white"></i>
+        </div>
+      `;
+      chatArea.appendChild(userRow);
+      lucide.createIcons();
+      scrollToBottom();
+
+      // ========== 深度生成中状态 ==========
+      const aiRow = document.createElement('div');
+      aiRow.className = 'flex gap-3 items-end animate-slide-in';
+      aiRow.innerHTML = `
+        <div class="w-8 h-8 bg-zinc-100 border border-zinc-200/80 rounded-full flex items-center justify-center flex-shrink-0">
+          <i data-lucide="bot" class="w-3.5 h-3.5 text-zinc-600"></i>
+        </div>
+        <div class="relative max-w-xl">
+          <div class="bg-white border border-zinc-200/80 rounded-2xl px-5 py-4 shadow-sm">
+            <div id="aiBubble" class="markdown-body text-sm">
+              <span class="loading-pulse text-zinc-400 flex items-center text-xs">
+                <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin mr-2 text-zinc-500"></i>
+                专属理赔顾问正在检索知识库并分析条款，请稍候...
+              </span>
+            </div>
+          </div>
+          <button onclick="copyMessage(this)" class="absolute -top-2 -right-2 w-7 h-7 bg-white border border-zinc-200/80 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:border-zinc-300 transition-all duration-200 opacity-0 hover:opacity-100 shadow-sm">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+          </button>
+        </div>
+      `;
+      chatArea.appendChild(aiRow);
+      lucide.createIcons();
+      scrollToBottom();
+
+      const aiBubbleEl = aiRow.querySelector('#aiBubble');
+      let isFirstChunk = true;
+      let rawMarkdownText = '';
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${API_KEY}`
+          },
+          body: JSON.stringify({
+            inputs: {},
+            query,
+            response_mode: 'streaming',
+            conversation_id: conversationId,
+            user: 'claims_visitor'
+          })
+        });
+
+        if (!response.ok) throw new Error(`请求失败: ${response.status}`);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.event === 'message' && data.answer) {
+                const text = data.answer.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+                if (!text) continue;
+
+                // 首个字符到达：清空等待提示
+                if (isFirstChunk) {
+                  isFirstChunk = false;
+                  aiBubbleEl.innerHTML = '';
+                  rawMarkdownText = '';
+                }
+
+                // 【温和修复】仅补空格防粘连，交由 marked 自主解析
+                const cleaned = sanitizeChunk(text);
+                rawMarkdownText += cleaned;
+
+                // 实时 Markdown 渲染
+                aiBubbleEl.innerHTML = marked.parse(rawMarkdownText);
+                lucide.createIcons();
+                scrollToBottom();
+              }
+              if (data.conversation_id && !conversationId) {
+                conversationId = data.conversation_id;
+                localStorage.setItem('dify_conversation_id', conversationId);
+              }
+            } catch (e) { /* 忽略解析错误 */ }
+          }
+        }
+
+        // 流结束后最终渲染
+        if (!isFirstChunk) {
+          aiBubbleEl.innerHTML = marked.parse(rawMarkdownText);
+          lucide.createIcons();
+        }
+
+      } catch (err) {
+        aiRow.remove();
+        const errRow = document.createElement('div');
+        errRow.className = 'flex gap-3 items-end animate-slide-in';
+        errRow.innerHTML = `
+          <div class="w-8 h-8 bg-zinc-100 border border-zinc-200/80 rounded-full flex items-center justify-center flex-shrink-0">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-zinc-600"></i>
+          </div>
+          <div class="bg-white border border-red-200/60 rounded-2xl px-5 py-3.5 shadow-sm">
+            <p class="text-sm text-red-600 leading-relaxed">抱歉，服务出现问题: ${err.message}</p>
+          </div>
+        `;
+        chatArea.appendChild(errRow);
+        lucide.createIcons();
+        scrollToBottom();
+      }
+
+      isLoading = false;
+      sendBtn.disabled = messageInput.value.length === 0 || messageInput.value.length > 500;
+      sendBtn.className = 'w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-200 shadow-sm ' +
+        (sendBtn.disabled ? 'bg-zinc-300 text-zinc-500 cursor-not-allowed' : 'bg-zinc-900 hover:bg-zinc-800 text-white cursor-pointer');
+      lucide.createIcons();
+    }
+
+    function scrollToBottom() {
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function escHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
