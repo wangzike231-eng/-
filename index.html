@@ -120,14 +120,10 @@
     }
     .markdown-body li ul > p { display: inline !important; }
 
-    /* 加粗词块：极淡雅徽章块底色，严禁破坏行内布局 */
     .markdown-body strong {
-      font-weight: 600 !important;
+      font-weight: 700 !important;
       color: #09090b !important;
-      background-color: #f4f4f5 !important;
-      padding: 2px 6px !important;
-      border-radius: 6px !important;
-      margin-right: 4px !important;
+      margin-right: 2px !important;
       display: inline !important;
     }
 
@@ -418,24 +414,10 @@
       }
     }
 
-    // ========== Markdown 规范化：修复 Dify 流式数据中缺失的列表换行 ==========
     function normalizeMarkdown(text) {
-      // 移除 think 标签
       text = text.replace(/<think>[\s\S]*?<\/think>/g, '');
-
-      // 修复 1：有序列表项粘连（如 "1. **a** 2. **b**"）
-      text = text.replace(/([^\n])(\s+\d+\.\s+\*\*)/g, '$1\n$2');
-
-      // 修复 2：无序列表项粘连（如 "xxx * a * b"），排除 **bold** 中的 *
-      text = text.replace(/([^\n])(\s+\*\s)(?=[^\s*])/g, '$1\n$2');
-
-      // 修复 3：子列表紧贴正文（如 "：* a"）
-      text = text.replace(/([：:；]\s*)(\*\s)/g, '$1\n$2');
-
-      // 修复 4：分割线与标题粘连
-      text = text.replace(/\n?---+\n?/g, '\n---\n');
-
-      return text.trim();
+      text = text.replace(/^(#{1,6})([^\s#])/gm, '$1 $2');
+      return text;
     }
 
     // ========== 发送消息 ==========
@@ -529,7 +511,7 @@
             try {
               const data = JSON.parse(line.slice(6));
               if (data.event === 'message' && data.answer) {
-                let text = data.answer.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+                let text = data.answer.replace(/<think>[\s\S]*?<\/think>/g, '');
                 if (!text) continue;
 
                 // 首个字符到达：清空等待提示
